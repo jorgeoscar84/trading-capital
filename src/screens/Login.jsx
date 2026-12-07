@@ -12,6 +12,10 @@ export function Login() {
   async function onSubmit(event) {
     event.preventDefault();
     setError('');
+    if (!password.trim()) {
+      setError('Escribe tu contraseña para entrar.');
+      return;
+    }
     try {
       await actions.login(password);
     } catch (failure) {
@@ -52,7 +56,7 @@ export function Login() {
 
           {error ? <p className="form-error" role="alert">{error}</p> : null}
 
-          <Button type="submit" full size="lg" loading={busy} disabled={!password}>
+          <Button type="submit" full size="lg" loading={busy}>
             Entrar
           </Button>
         </form>
