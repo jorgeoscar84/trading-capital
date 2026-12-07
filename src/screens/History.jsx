@@ -84,7 +84,7 @@ export function History() {
             label="Neto histórico"
             value={fmtMoneySigned(stats.netCents, currency)}
             tone={stats.netCents < 0 ? 'loss' : 'win'}
-            hint={`${fmtMoney(stats.operations.netCents, currency)} solo operaciones`}
+            hint={`saldo actual ${fmtMoney(stats.balanceCents, currency)}`}
           />
         </Card>
         <Card className="kpi">

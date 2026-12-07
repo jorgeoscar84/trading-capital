@@ -610,11 +610,17 @@ export function getStats(db) {
 
   const series = db
     .prepare(
-      `SELECT id, closed_at, balance_end_cents FROM rounds
-       WHERE status != 'open' AND balance_end_cents IS NOT NULL
+      `SELECT id, closed_at, net_cents FROM rounds
+       WHERE status != 'open'
        ORDER BY id ASC`,
     )
     .all();
+
+  let running = settings.initialBalanceCents;
+  const equity = series.map((row) => {
+    running += row.net_cents;
+    return { at: row.closed_at, cents: running };
+  });
 
   let streak = 0;
   const recent = db.prepare('SELECT result FROM operations ORDER BY id DESC LIMIT 200').all();
@@ -626,7 +632,9 @@ export function getStats(db) {
   return {
     balanceCents: settings.balanceCents,
     initialBalanceCents: settings.initialBalanceCents,
-    netCents: settings.balanceCents - settings.initialBalanceCents,
+    // Neto de trading: no incluye depósitos ni retiros, solo resultados.
+    netCents: ops.net,
+    capitalDeltaCents: settings.balanceCents - settings.initialBalanceCents,
     operations: {
       total: ops.total,
       wins: ops.wins,
@@ -653,7 +661,7 @@ export function getStats(db) {
       winRate: rounds.won + rounds.lost ? rounds.won / (rounds.won + rounds.lost) : 0,
     },
     currentLossStreak: streak,
-    equity: series.map((row) => ({ at: row.closed_at, cents: row.balance_end_cents })),
+    equity,
   };
 }
 
