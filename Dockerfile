@@ -11,6 +11,7 @@ COPY vite.config.js index.html ./
 COPY src ./src
 COPY public ./public
 COPY shared ./shared
+COPY server ./server
 RUN npm run build \
   && npm prune --omit=dev
 
