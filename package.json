@@ -1,0 +1,26 @@
+{
+  "name": "trading-capital",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Registro y calculadora de Martingala con comisión bancaria para trading binario.",
+  "scripts": {
+    "dev": "node --watch server/index.js",
+    "dev:web": "vite",
+    "build": "vite build",
+    "start": "node server/index.js",
+    "test": "node tests/martingale.test.js && node tests/api.test.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0"
+  },
+  "devDependencies": {
+    "@vitejs/plugin-react": "^5.0.4",
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "vite": "^7.1.12"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}
