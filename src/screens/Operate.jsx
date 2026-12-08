@@ -165,7 +165,6 @@ export function Operate() {
   })();
 
   const nextStake = next?.stakeCents ?? 0;
-  const nextWin = next?.winNetCents ?? 0;
 
   return (
     <div className="screen">
@@ -284,7 +283,7 @@ export function Operate() {
               >
                 <Icon name="trendUp" size={22} />
                 <span className="trade-label">Gané</span>
-                <span className="trade-amount">+{fmtMoney(nextWin, currency)}</span>
+                <span className="trade-amount">+{fmtMoney(next?.roundNetIfWinCents ?? 0, currency)}</span>
               </button>
             </div>
 
