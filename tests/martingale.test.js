@@ -134,6 +134,45 @@ test('una comisión del 100% hace imposible recuperar', () => {
   assert.equal(plan.rows.length, 1);
 });
 
+test('no descuenta dos veces las pérdidas ya pagadas del saldo', () => {
+  const config = {
+    ...base,
+    baseStakeCents: 800,
+    commissionPct: 19,
+    mode: 'profit',
+    targetMultiplier: 1,
+    maxSteps: 9,
+  };
+  // Caso real: 8 pasos perdidos por 4.442,52 y 5.565,48 en la cuenta.
+  const plan = planRound(config, {
+    lostCents: 444_252,
+    stepIndex: 8,
+    steps: 9,
+    budgetCents: 556_548,
+  });
+  assert.equal(plan.next.stakeCents, 549_447);
+  assert.equal(plan.canAffordNext, true);
+  assert.equal(plan.affordableSteps, 1);
+  assert.equal(plan.next.remainingAfterLossCents, 7_101);
+  assert.equal(plan.next.roundNetIfWinCents, 800);
+  // El capital comprometido en toda la ronda sí incluye lo ya perdido.
+  assert.equal(plan.next.totalAtRiskCents, 993_699);
+  assert.equal(plan.totalRequiredCents, 549_447);
+});
+
+test('si el saldo no cubre el paso actual, lo dice con números reales', () => {
+  const config = { ...base, baseStakeCents: 800, commissionPct: 19, mode: 'profit', targetMultiplier: 1, maxSteps: 9 };
+  const plan = planRound(config, {
+    lostCents: 444_252,
+    stepIndex: 8,
+    steps: 9,
+    budgetCents: 500_000,
+  });
+  assert.equal(plan.canAffordNext, false);
+  assert.equal(plan.next.remainingAfterLossCents, 500_000 - 549_447);
+  assert.equal(plan.next.roundNetIfWinCents, 800);
+});
+
 test('normaliza entradas basura sin romper el motor', () => {
   const cfg = normalizeConfig({ commissionPct: 999, baseStakeCents: -5, maxSteps: 999, mode: 'x' });
   assert.equal(cfg.commissionPct, 100);

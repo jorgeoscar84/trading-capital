@@ -128,6 +128,9 @@ export function planRound(config, options = {}) {
 
   const rows = [];
   let cumulative = lostCents;
+  // Capital que aún no se ha gastado: el saldo actual ya tiene descontadas
+  // las pérdidas anteriores, así que solo restamos los montos planificados.
+  let plannedCents = 0;
   let affordableSteps = 0;
   let breakAfter = false;
 
@@ -138,7 +141,7 @@ export function planRound(config, options = {}) {
     if (stakeCents == null) break;
 
     const win = computeWin(stakeCents, cfg);
-    const availableBefore = budgetCents - cumulative;
+    const availableBefore = budgetCents - plannedCents;
     const affordable = stakeCents <= availableBefore && !breakAfter;
     if (affordable) affordableSteps += 1;
     else breakAfter = true;
@@ -159,10 +162,11 @@ export function planRound(config, options = {}) {
       affordable,
     });
     cumulative += stakeCents;
+    plannedCents += stakeCents;
   }
 
   const next = rows[0] || null;
-  const totalRequiredCents = rows.reduce((acc, row) => acc + row.stakeCents, 0);
+  const totalRequiredCents = plannedCents;
 
   return {
     rows,

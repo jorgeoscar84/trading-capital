@@ -219,8 +219,8 @@ export function Operate() {
             <div className="hero-metrics">
               <div className="hero-metric">
                 <span>En riesgo</span>
-                <strong>{fmtMoney(next?.totalAtRiskCents ?? 0, currency)}</strong>
-                <small>{fmtPctSmart(((next?.totalAtRiskCents ?? 0) / Math.max(1, settings.balanceCents)) * 100)} del saldo</small>
+                <strong>{fmtMoney(nextStake, currency)}</strong>
+                <small>{fmtPctSmart((nextStake / Math.max(1, settings.balanceCents)) * 100)} del saldo</small>
               </div>
               <div className="hero-metric">
                 <span>Si pierdo</span>
@@ -229,7 +229,7 @@ export function Operate() {
               </div>
               <div className="hero-metric">
                 <span>Si gano</span>
-                <strong className="pos">+{fmtMoney(next?.roundNetIfWinCents ?? nextWin, currency)}</strong>
+                <strong className="pos">+{fmtMoney(next?.roundNetIfWinCents ?? 0, currency)}</strong>
                 <small>neto de la ronda</small>
               </div>
             </div>
